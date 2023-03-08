@@ -1,7 +1,6 @@
 [MASTER]
 extension-pkg-whitelist=torch,
-                        transformer_engine_extensions,
-                        transformer_engine_jax
+                        transformer_engine_extensions
 
 disable=too-many-locals,
         invalid-name,
@@ -29,4 +28,3 @@ disable=too-many-locals,
 [TYPECHECK]
 ignored-modules=torch
 ignored-classes=torch
-
