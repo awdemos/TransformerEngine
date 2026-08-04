@@ -214,12 +214,13 @@ def main():
             f"--output=prof_{model}",
             "python",
             "-c",
-            f""" "import benchmark_attention;""",
-            f"""benchmark_attention.benchmark_dot_product_attention("""
-            f"""'{model}', {fused_attn_supported}, {flash_attn_supported})" """,
+            (
+                "import benchmark_attention; "
+                f"benchmark_attention.benchmark_dot_product_attention("
+                f"'{model}', {fused_attn_supported}, {flash_attn_supported})"
+            ),
         ]
-        prof_cmd = " ".join(prof_cmd)
-        subprocess.call(prof_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, shell=True)
+        subprocess.run(prof_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
         stats_cmd = [
             "nsys",
             "stats",
@@ -242,17 +243,17 @@ def main():
         else:
             num_kernels_cudnn = 0
         num_kernels_flash = 4 if flash_attn_supported else 0
-        stats_cmd = " ".join(stats_cmd)
-        subprocess.call(stats_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, shell=True)
+        subprocess.run(stats_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
         parse_cmd = [
             "python",
             "-c",
-            f""" "import benchmark_attention;""",
-            f"""benchmark_attention.parse_results("""
-            f"""{num_kernels_cudnn}, {num_kernels_flash}, '{model}')" """,
+            (
+                "import benchmark_attention; "
+                f"benchmark_attention.parse_results("
+                f"{num_kernels_cudnn}, {num_kernels_flash}, '{model}')"
+            ),
         ]
-        parse_cmd = " ".join(parse_cmd)
-        subprocess.call(parse_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, shell=True)
+        subprocess.run(parse_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
 
     df_times = pd.read_csv("times.csv")
     df_times.index = list(model_configs.keys())
